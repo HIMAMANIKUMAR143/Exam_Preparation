@@ -6,6 +6,7 @@ import { LayoutDashboard, BarChart3, Settings, LogOut, ArrowLeft } from "lucide-
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ThemeToggle } from "@/components/landing/ThemeToggle";
 import { createClient } from "@/lib/supabase/client";
+import { signOutLocal } from "@/lib/auth/localAuth";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -29,6 +30,7 @@ export function AppShell({
     if (supabase) {
       await supabase.auth.signOut();
     }
+    signOutLocal();
     router.push("/");
     router.refresh();
   }

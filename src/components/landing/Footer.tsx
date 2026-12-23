@@ -6,14 +6,13 @@ import {
   motion,
   useScroll,
   useTransform,
-  useMotionValue,
-  useSpring,
   useReducedMotion,
 } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { buttonVariants } from "@/components/ui/button";
 import { FloatingSectionCard } from "./FloatingSectionCard";
+import { useGlobalPointer } from "@/hooks/useGlobalPointer";
 import {
   QuizPerformanceCard,
   LearningProgressCard,
@@ -51,7 +50,7 @@ const CTA_CARDS = [
     baseRotate: 5.5,
     floatDuration: 8.6,
     floatY: 6.5,
-    depth: 0.95,
+    depth: -0.95,
     scrollFrom: { x: 48, y: 22 },
     scale: 0.85,
     content: <PdfPreviewCard />,
@@ -62,7 +61,7 @@ const CTA_CARDS = [
     baseRotate: -4.5,
     floatDuration: 7.8,
     floatY: 7,
-    depth: 1.0,
+    depth: -1.0,
     scrollFrom: { x: 42, y: -24 },
     scale: 0.86,
     content: <StudyTimeCard />,
@@ -72,13 +71,9 @@ const CTA_CARDS = [
 function CtaFloatingOrb({
   card,
   scrollYProgress,
-  mouseX,
-  mouseY,
 }: {
   card: (typeof CTA_CARDS)[number];
   scrollYProgress: ReturnType<typeof useScroll>["scrollYProgress"];
-  mouseX: ReturnType<typeof useSpring>;
-  mouseY: ReturnType<typeof useSpring>;
 }) {
   const prefersReduced = useReducedMotion();
   const scrollX = useTransform(
@@ -91,64 +86,42 @@ function CtaFloatingOrb({
     [0, 0.55, 1],
     prefersReduced ? [0, 0, 0] : [card.scrollFrom.y, 0, -card.scrollFrom.y * 0.45]
   );
-  const pX = useTransform(mouseX, (v) => (prefersReduced ? 0 : v * card.depth * 18));
-  const pY = useTransform(mouseY, (v) => (prefersReduced ? 0 : v * card.depth * 14));
 
   return (
     <motion.div
       style={{ x: scrollX, y: scrollY, scale: card.scale }}
       className={cn("absolute z-10 pointer-events-auto", card.className)}
     >
-      <motion.div style={{ x: pX, y: pY }}>
-        <FloatingSectionCard
-          baseRotate={card.baseRotate}
-          floatY={card.floatY}
-          floatRotate={0.55}
-          floatDuration={card.floatDuration}
-          tiltIntensity={6}
-          hoverScale={1.06}
-          className="rounded-2xl"
-        >
-          {card.content}
-        </FloatingSectionCard>
-      </motion.div>
+      <FloatingSectionCard
+        baseRotate={card.baseRotate}
+        floatY={card.floatY}
+        floatRotate={0.55}
+        floatDuration={card.floatDuration}
+        tiltIntensity={5.5}
+        parallaxStrength={Math.round(card.depth * 22)}
+        hoverScale={1.06}
+        className="rounded-2xl"
+      >
+        {card.content}
+      </FloatingSectionCard>
     </motion.div>
   );
 }
 
 export function FinalCtaAndFooter() {
   const ctaRef = useRef<HTMLDivElement>(null);
-  const prefersReduced = useReducedMotion();
+  useGlobalPointer();
 
   const { scrollYProgress } = useScroll({
     target: ctaRef,
     offset: ["start end", "end start"],
   });
 
-  const rawX = useMotionValue(0);
-  const rawY = useMotionValue(0);
-  const mouseX = useSpring(rawX, { stiffness: 90, damping: 22, mass: 0.5 });
-  const mouseY = useSpring(rawY, { stiffness: 90, damping: 22, mass: 0.5 });
-
-  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-    if (prefersReduced || !ctaRef.current) return;
-    const rect = ctaRef.current.getBoundingClientRect();
-    rawX.set(((e.clientX - rect.left) / rect.width - 0.5) * 2);
-    rawY.set(((e.clientY - rect.top) / rect.height - 0.5) * 2);
-  }
-
-  function handleMouseLeave() {
-    rawX.set(0);
-    rawY.set(0);
-  }
-
   return (
     <>
       <section className="relative mx-auto max-w-7xl px-5 sm:px-8 py-24 md:py-32 border-t border-[var(--border)]">
         <div
           ref={ctaRef}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={handleMouseLeave}
           className="relative overflow-hidden rounded-[32px] surface-card px-6 py-24 sm:px-12 sm:py-28 lg:py-32 text-center hero-perspective"
         >
           <div
@@ -166,8 +139,6 @@ export function FinalCtaAndFooter() {
               key={card.id}
               card={card}
               scrollYProgress={scrollYProgress}
-              mouseX={mouseX}
-              mouseY={mouseY}
             />
           ))}
 

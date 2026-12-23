@@ -3,10 +3,11 @@
 import { useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, AlertCircle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { AuthShell } from "@/components/authentication/AuthShell";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
+import { signInLocal } from "@/lib/auth/localAuth";
 
 function LoginForm() {
   const router = useRouter();
@@ -23,11 +24,20 @@ function LoginForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setLoading(true);
+
     if (!supabase) {
-      setError("Supabase environment variables are not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local.");
+      const result = await signInLocal({ email, password });
+      setLoading(false);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      router.push(redirectTo);
+      router.refresh();
       return;
     }
-    setLoading(true);
+
     const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (authError) {
@@ -41,7 +51,9 @@ function LoginForm() {
   async function handleGoogle() {
     setError(null);
     if (!supabase) {
-      setError("Supabase is not configured yet. Add your project keys to .env.local to enable Google sign-in.");
+      setError(
+        "Google sign-in requires NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in Vercel Environment Variables. Use email & password below to continue now."
+      );
       return;
     }
     setGoogleLoading(true);
@@ -69,19 +81,6 @@ function LoginForm() {
         </>
       }
     >
-      {!supabase && (
-        <div className="mb-5 flex gap-2.5 rounded-xl border border-[var(--warning)]/25 bg-[var(--warning-soft)] p-3 text-xs text-[var(--fg)]">
-          <AlertCircle className="h-4 w-4 shrink-0 text-[var(--warning)] mt-0.5" />
-          <p className="leading-relaxed">
-            Authentication requires Supabase keys in <code className="font-mono">.env.local</code>. You can preview the{" "}
-            <Link href="/dashboard" className="underline font-medium">
-              empty dashboard shell
-            </Link>{" "}
-            while configuring your backend.
-          </p>
-        </div>
-      )}
-
       <Button
         type="button"
         variant="secondary"
@@ -157,7 +156,7 @@ function LoginForm() {
         </div>
 
         {error && (
-          <p className="rounded-xl bg-[var(--danger-soft)] px-3 py-2 text-xs text-[var(--danger)]">
+          <p className="rounded-xl bg-[var(--danger-soft)] px-3 py-2 text-xs text-[var(--danger)] leading-relaxed">
             {error}
           </p>
         )}

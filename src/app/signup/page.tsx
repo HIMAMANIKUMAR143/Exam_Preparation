@@ -7,6 +7,7 @@ import { Loader2, CheckCircle2 } from "lucide-react";
 import { AuthShell } from "@/components/authentication/AuthShell";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
+import { signUpLocal } from "@/lib/auth/localAuth";
 
 export default function SignupPage() {
   const router = useRouter();
@@ -23,15 +24,24 @@ export default function SignupPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!supabase) {
-      setError("Supabase environment variables are not configured yet. Copy .env.example to .env.local and add your Supabase keys.");
-      return;
-    }
     if (password.length < 8) {
       setError("Password must be at least 8 characters.");
       return;
     }
     setLoading(true);
+
+    if (!supabase) {
+      const result = await signUpLocal({ fullName, email, password });
+      setLoading(false);
+      if (result.error) {
+        setError(result.error);
+        return;
+      }
+      router.push("/onboarding");
+      router.refresh();
+      return;
+    }
+
     const { data, error: authError } = await supabase.auth.signUp({
       email,
       password,
@@ -55,7 +65,9 @@ export default function SignupPage() {
   async function handleGoogle() {
     setError(null);
     if (!supabase) {
-      setError("Supabase is not configured yet. Add your project keys to .env.local.");
+      setError(
+        "Google sign-up requires NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in Vercel Environment Variables. Use email & password below to continue now."
+      );
       return;
     }
     setGoogleLoading(true);
@@ -177,7 +189,7 @@ export default function SignupPage() {
         </div>
 
         {error && (
-          <p className="rounded-xl bg-[var(--danger-soft)] px-3 py-2 text-xs text-[var(--danger)]">
+          <p className="rounded-xl bg-[var(--danger-soft)] px-3 py-2 text-xs text-[var(--danger)] leading-relaxed">
             {error}
           </p>
         )}

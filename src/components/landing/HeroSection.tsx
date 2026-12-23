@@ -6,13 +6,12 @@ import {
   motion,
   useScroll,
   useTransform,
-  useMotionValue,
-  useSpring,
   useReducedMotion,
 } from "framer-motion";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { FloatingCardGroup } from "./FloatingCardGroup";
 import { AiTutorCard, LearningProgressCard, StudyTimeCard } from "./HeroCards";
+import { useGlobalPointer } from "@/hooks/useGlobalPointer";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -25,11 +24,12 @@ export function HeroSection() {
     offset: ["start start", "end start"],
   });
 
-  // Smooth spring-damped mouse coordinates normalized to [-1, 1]
-  const rawMouseX = useMotionValue(0);
-  const rawMouseY = useMotionValue(0);
-  const mouseX = useSpring(rawMouseX, { stiffness: 90, damping: 22, mass: 0.5 });
-  const mouseY = useSpring(rawMouseY, { stiffness: 90, damping: 22, mass: 0.5 });
+  // Global spring-damped viewport mouse coordinates normalized to [-1, 1]
+  const { x: mouseX, y: mouseY } = useGlobalPointer({
+    stiffness: 90,
+    damping: 22,
+    mass: 0.5,
+  });
 
   // Center headline reversible scroll transition
   const headlineY = useTransform(scrollYProgress, [0, 0.85], [0, prefersReduced ? 0 : -68]);
@@ -37,25 +37,9 @@ export function HeroSection() {
   const headlineOpacity = useTransform(scrollYProgress, [0.32, 0.88], [1, prefersReduced ? 1 : 0]);
   const scrollHintOpacity = useTransform(scrollYProgress, [0, 0.14], [1, 0]);
 
-  function handleMouseMove(e: React.MouseEvent<HTMLElement>) {
-    if (prefersReduced || !containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    rawMouseX.set(nx);
-    rawMouseY.set(ny);
-  }
-
-  function handleMouseLeave() {
-    rawMouseX.set(0);
-    rawMouseY.set(0);
-  }
-
   return (
     <section
       ref={containerRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
       aria-label="StudyAI Hero"
       className="relative md:h-[175svh] w-full ambient-canvas"
     >

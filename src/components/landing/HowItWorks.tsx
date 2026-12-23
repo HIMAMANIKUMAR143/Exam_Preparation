@@ -142,7 +142,8 @@ function StepFloatingCard({
         floatRotate={0.55}
         floatDuration={step.floatDuration}
         delay={step.delay}
-        tiltIntensity={7}
+        tiltIntensity={step.number === "02" ? 4.5 : 6}
+        parallaxStrength={step.number === "01" ? 16 : step.number === "02" ? -12 : 18}
         hoverScale={1.03}
       >
         <div className="flex h-full flex-col justify-between p-6 sm:p-7">

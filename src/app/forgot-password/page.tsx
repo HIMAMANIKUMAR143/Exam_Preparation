@@ -19,7 +19,7 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setError(null);
     if (!supabase) {
-      setError("Supabase is not configured yet. Add your project keys to .env.local.");
+      setError("Password reset emails require Supabase to be configured in Vercel Environment Variables.");
       return;
     }
     setLoading(true);

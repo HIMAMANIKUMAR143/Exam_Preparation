@@ -149,7 +149,8 @@ export function AiLearningDemo() {
             floatRotate={0.45}
             floatDuration={8.2}
             delay={0.1}
-            tiltIntensity={5.5}
+            tiltIntensity={5}
+            parallaxStrength={18}
             hoverScale={1.018}
             className="bg-[var(--bg-subtle)]"
           >
@@ -214,7 +215,8 @@ export function AiLearningDemo() {
             floatRotate={0.5}
             floatDuration={7.6}
             delay={0.28}
-            tiltIntensity={5.5}
+            tiltIntensity={5}
+            parallaxStrength={-16}
             hoverScale={1.018}
           >
             <div className="flex h-full flex-col justify-between p-6 sm:p-7">

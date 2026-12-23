@@ -35,6 +35,7 @@ import { DocumentUploadModal } from "@/components/dashboard/DocumentUploadModal"
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/card";
 import { formatDuration, formatFileSize, formatRelativeTime } from "@/lib/utils";
+import { getLocalSession } from "@/lib/auth/localAuth";
 import type { StudyDocument } from "@/types/document";
 import type { ActivityEvent, SessionRestoreState, WeeklyAnalyticsPoint } from "@/types/tracking";
 
@@ -73,6 +74,7 @@ export default function DashboardPage() {
   const [search, setSearch] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingTitle, setEditingTitle] = useState("");
+  const [setupDismissed, setSetupDismissed] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -82,6 +84,16 @@ export default function DashboardPage() {
         return;
       }
       const json = (await res.json()) as DashboardPayload;
+      if (!json.configured && !json.user) {
+        const local = getLocalSession();
+        if (local) {
+          json.user = {
+            id: local.id,
+            email: local.email,
+            fullName: local.fullName,
+          };
+        }
+      }
       setData(json);
     } finally {
       setLoading(false);
@@ -140,16 +152,26 @@ export default function DashboardPage() {
         </Button>
       </div>
 
-      {/* Supabase env setup notice (never fakes user data!) */}
-      {data && !data.configured && (
-        <div className="mb-8 flex items-start gap-3 rounded-2xl border border-[var(--warning)]/30 bg-[var(--warning-soft)] p-4 text-sm">
-          <AlertCircle className="h-5 w-5 text-[var(--warning)] shrink-0 mt-0.5" />
-          <div>
-            <p className="font-semibold text-[var(--fg)]">Connect Supabase &amp; OpenAI to store real documents</p>
-            <p className="mt-1 text-xs text-[var(--fg-secondary)] leading-relaxed">
-              Copy <code className="font-mono">.env.example</code> to <code className="font-mono">.env.local</code>, add your Supabase URL/keys and OpenAI API key, and run <code className="font-mono">supabase/schema.sql</code> in the Supabase SQL Editor. This dashboard strictly displays real user data—no fake demo metrics are injected.
-            </p>
+      {/* Cloud backend setup notice (dismissible, never fakes user data) */}
+      {data && !data.configured && !setupDismissed && (
+        <div className="mb-8 flex items-start justify-between gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-4 text-sm shadow-sm">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="h-5 w-5 text-[var(--accent)] shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-[var(--fg)]">Enable cloud PDF storage, Google sign-in &amp; AI tutoring</p>
+              <p className="mt-1 text-xs text-[var(--fg-secondary)] leading-relaxed">
+                Add <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code>, <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code>, and <code className="font-mono">OPENAI_API_KEY</code> in Vercel Project Settings → Environment Variables, then execute <code className="font-mono">supabase/schema.sql</code> in Supabase.
+              </p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={() => setSetupDismissed(true)}
+            aria-label="Dismiss setup notice"
+            className="p-1 text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
       )}
 
