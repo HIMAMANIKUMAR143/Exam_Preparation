@@ -109,11 +109,11 @@ export function AiLearningDemo() {
         {/* Mock PDF page */}
         <div className="lg:col-span-6 rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)] p-6 sm:p-8 flex flex-col justify-between">
           <div>
-            <div className="flex items-center justify-between pb-4 mb-5 border-b border-[var(--border)]">
-              <span className="font-mono text-[11px] text-[var(--fg-muted)]">
+            <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-[var(--border)]">
+              <span className="truncate min-w-0 font-mono text-[11px] text-[var(--fg-muted)]">
                 Deep_Learning_Fundamentals.pdf
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--fg)]">
+              <span className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--fg)]">
                 Page {current.citedPage} / 64
               </span>
             </div>

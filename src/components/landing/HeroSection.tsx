@@ -64,7 +64,7 @@ export function HeroSection() {
         {/* Soft architectural ambient glow behind headline */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[520px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70 blur-3xl"
+          className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[520px] w-[min(760px,100vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70 blur-3xl"
           style={{
             background:
               "radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 66%)",

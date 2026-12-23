@@ -5,13 +5,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
 
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle({ className, id = "theme-toggle-btn" }: { className?: string; id?: string }) {
   const { resolvedTheme, toggleTheme, mounted } = useTheme();
   const isDark = mounted ? resolvedTheme === "dark" : false;
 
   return (
     <button
-      id="theme-toggle-btn"
+      id={id}
       type="button"
       onClick={toggleTheme}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}

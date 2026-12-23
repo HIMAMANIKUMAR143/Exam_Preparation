@@ -82,6 +82,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
   background-color: var(--bg);
   color: var(--fg);
 }

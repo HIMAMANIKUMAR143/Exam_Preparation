@@ -53,7 +53,7 @@ export function Navbar() {
         </nav>
 
         <div className="hidden md:flex items-center gap-2.5">
-          <ThemeToggle />
+          <ThemeToggle id="theme-toggle-desktop" />
           <Link
             href="/login"
             className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "text-sm px-4")}
@@ -69,7 +69,7 @@ export function Navbar() {
         </div>
 
         <div className="flex md:hidden items-center gap-2">
-          <ThemeToggle />
+          <ThemeToggle id="theme-toggle-mobile" />
           <button
             type="button"
             aria-label="Toggle navigation menu"

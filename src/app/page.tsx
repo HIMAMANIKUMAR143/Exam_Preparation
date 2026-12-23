@@ -13,7 +13,7 @@ import { FinalCtaAndFooter } from "@/components/landing/Footer";
  */
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--bg)] text-[var(--fg)]">
       <Navbar />
       <main>
         <HeroSection />

@@ -11,7 +11,7 @@ export function FinalCtaAndFooter() {
         <div className="relative overflow-hidden rounded-[32px] surface-card px-6 py-20 sm:px-12 sm:py-24 text-center">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 h-[300px] w-[600px] rounded-full blur-3xl opacity-60"
+            className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 h-[300px] w-[min(600px,100vw)] rounded-full blur-3xl opacity-60"
             style={{
               background:
                 "radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 70%)",
@@ -76,7 +76,7 @@ export function FinalCtaAndFooter() {
                     </a>
                   </li>
                   <li>
-                    <Link href="/dashboard" className="hover:text-[var(--fg)] transition-colors">
+                    <Link href="/dashboard" prefetch={false} className="hover:text-[var(--fg)] transition-colors">
                       Dashboard
                     </Link>
                   </li>
@@ -103,12 +103,12 @@ export function FinalCtaAndFooter() {
                 <p className="font-semibold text-[var(--fg)] mb-3">Legal</p>
                 <ul className="space-y-2.5 text-[var(--fg-secondary)]">
                   <li>
-                    <Link href="/privacy" className="hover:text-[var(--fg)] transition-colors">
+                    <Link href="/privacy" prefetch={false} className="hover:text-[var(--fg)] transition-colors">
                       Privacy
                     </Link>
                   </li>
                   <li>
-                    <Link href="/terms" className="hover:text-[var(--fg)] transition-colors">
+                    <Link href="/terms" prefetch={false} className="hover:text-[var(--fg)] transition-colors">
                       Terms
                     </Link>
                   </li>
