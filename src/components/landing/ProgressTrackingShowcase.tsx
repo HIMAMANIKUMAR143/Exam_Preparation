@@ -1,7 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useRef, useState } from "react";
+import {
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useMotionValueEvent,
+  useReducedMotion,
+  type MotionValue,
+} from "framer-motion";
 import { STATUS_META } from "@/lib/progress/engine";
 import type { PageLearningStatus } from "@/types/progress";
 import { cn } from "@/lib/utils";
@@ -31,8 +39,80 @@ const SAMPLE_PAGES: Array<{
   { page: 8, topic: "SVD Decomposition", status: "not_visited", activeSec: 0, questions: 0, quiz: null },
 ];
 
+function ScrollFillBar({
+  factor,
+  index,
+  scrollYProgress,
+}: {
+  factor: (typeof WEIGHT_FACTORS)[number];
+  index: number;
+  scrollYProgress: MotionValue<number>;
+}) {
+  const prefersReduced = useReducedMotion();
+  const targetRatio = Math.min(1, (factor.weight * 2.2) / 100);
+
+  // Staggered enter (fill as you scroll toward the card) & exit (return to 0 when moving above/below)
+  const fillStart = 0.08 + index * 0.045;
+  const fillPeak = 0.34 + index * 0.04;
+  const holdEnd = 0.62 - (3 - index) * 0.025;
+  const resetEnd = 0.90 - (3 - index) * 0.025;
+
+  const rawFill = useTransform(
+    scrollYProgress,
+    [0, fillStart, fillPeak, holdEnd, resetEnd, 1],
+    prefersReduced ? [1, 1, 1, 1, 1, 1] : [0, 0, 1, 1, 0, 0]
+  );
+
+  // Smooth spring damping so mouse-wheel scrolling feels fluid & continuous
+  const smoothFill = useSpring(rawFill, {
+    stiffness: 180,
+    damping: 26,
+    mass: 0.35,
+  });
+
+  const scaleX = useTransform(smoothFill, (v) => v * targetRatio);
+  const labelOpacity = useTransform(smoothFill, [0, 1], [0.45, 1]);
+  const [displayPct, setDisplayPct] = useState(prefersReduced ? factor.weight : 0);
+
+  useMotionValueEvent(smoothFill, "change", (latest) => {
+    if (prefersReduced) return;
+    setDisplayPct(Math.round(Math.max(0, Math.min(1, latest)) * factor.weight));
+  });
+
+  return (
+    <div>
+      <div className="flex items-baseline justify-between text-xs mb-1.5">
+        <span className="font-medium text-[var(--fg)]">{factor.label}</span>
+        <motion.span
+          style={{ opacity: prefersReduced ? 1 : labelOpacity }}
+          className="font-mono tabular-nums font-semibold text-[var(--fg-secondary)]"
+        >
+          {displayPct}%
+        </motion.span>
+      </div>
+      <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+        <motion.div
+          style={{
+            backgroundColor: factor.color,
+            scaleX: prefersReduced ? targetRatio : scaleX,
+            transformOrigin: "left center",
+          }}
+          className="h-full w-full rounded-full will-change-transform"
+        />
+      </div>
+      <p className="mt-1 text-[11px] text-[var(--fg-muted)]">{factor.note}</p>
+    </div>
+  );
+}
+
 export function ProgressTrackingShowcase() {
   const [selectedPage, setSelectedPage] = useState(SAMPLE_PAGES[1]);
+  const barsRef = useRef<HTMLDivElement>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: barsRef,
+    offset: ["start end", "end start"],
+  });
 
   return (
     <section className="relative mx-auto max-w-7xl px-5 sm:px-8 py-24 md:py-32 border-t border-[var(--border)]">
@@ -48,27 +128,14 @@ export function ProgressTrackingShowcase() {
             StudyAI separates engagement from mastery. Background tab time is never counted, and asking a single question never falsely marks a page as mastered.
           </p>
 
-          <div className="mt-8 space-y-4">
-            {WEIGHT_FACTORS.map((f) => (
-              <div key={f.label}>
-                <div className="flex items-baseline justify-between text-xs mb-1.5">
-                  <span className="font-medium text-[var(--fg)]">{f.label}</span>
-                  <span className="font-mono font-semibold text-[var(--fg-secondary)]">
-                    {f.weight}%
-                  </span>
-                </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    whileInView={{ width: `${f.weight * 2.2}%` }}
-                    viewport={{ once: true, amount: 0.4 }}
-                    transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-                    className="h-full rounded-full"
-                    style={{ backgroundColor: f.color }}
-                  />
-                </div>
-                <p className="mt-1 text-[11px] text-[var(--fg-muted)]">{f.note}</p>
-              </div>
+          <div ref={barsRef} className="mt-8 space-y-4">
+            {WEIGHT_FACTORS.map((f, index) => (
+              <ScrollFillBar
+                key={f.label}
+                factor={f}
+                index={index}
+                scrollYProgress={scrollYProgress}
+              />
             ))}
           </div>
         </div>
