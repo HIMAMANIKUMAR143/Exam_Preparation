@@ -1,24 +1,178 @@
+"use client";
+
+import { useRef } from "react";
 import Link from "next/link";
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useMotionValue,
+  useSpring,
+  useReducedMotion,
+} from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { buttonVariants } from "@/components/ui/button";
+import { FloatingSectionCard } from "./FloatingSectionCard";
+import {
+  QuizPerformanceCard,
+  LearningProgressCard,
+  StudyTimeCard,
+  PdfPreviewCard,
+} from "./HeroCards";
 import { cn } from "@/lib/utils";
 
+const CTA_CARDS = [
+  {
+    id: "cta-progress",
+    className: "hidden lg:block left-[-2%] xl:left-[3%] top-[8%]",
+    baseRotate: -6,
+    floatDuration: 8.1,
+    floatY: 6,
+    depth: 0.9,
+    scrollFrom: { x: -46, y: 24 },
+    scale: 0.84,
+    content: <LearningProgressCard />,
+  },
+  {
+    id: "cta-quiz",
+    className: "hidden lg:block left-[1%] xl:left-[6%] bottom-[8%]",
+    baseRotate: 5,
+    floatDuration: 7.4,
+    floatY: 7,
+    depth: 1.05,
+    scrollFrom: { x: -38, y: -22 },
+    scale: 0.86,
+    content: <QuizPerformanceCard />,
+  },
+  {
+    id: "cta-preview",
+    className: "hidden lg:block right-[-1%] xl:right-[4%] top-[10%]",
+    baseRotate: 5.5,
+    floatDuration: 8.6,
+    floatY: 6.5,
+    depth: 0.95,
+    scrollFrom: { x: 48, y: 22 },
+    scale: 0.85,
+    content: <PdfPreviewCard />,
+  },
+  {
+    id: "cta-time",
+    className: "hidden lg:block right-[1%] xl:right-[6%] bottom-[8%]",
+    baseRotate: -4.5,
+    floatDuration: 7.8,
+    floatY: 7,
+    depth: 1.0,
+    scrollFrom: { x: 42, y: -24 },
+    scale: 0.86,
+    content: <StudyTimeCard />,
+  },
+];
+
+function CtaFloatingOrb({
+  card,
+  scrollYProgress,
+  mouseX,
+  mouseY,
+}: {
+  card: (typeof CTA_CARDS)[number];
+  scrollYProgress: ReturnType<typeof useScroll>["scrollYProgress"];
+  mouseX: ReturnType<typeof useSpring>;
+  mouseY: ReturnType<typeof useSpring>;
+}) {
+  const prefersReduced = useReducedMotion();
+  const scrollX = useTransform(
+    scrollYProgress,
+    [0, 0.55, 1],
+    prefersReduced ? [0, 0, 0] : [card.scrollFrom.x, 0, -card.scrollFrom.x * 0.45]
+  );
+  const scrollY = useTransform(
+    scrollYProgress,
+    [0, 0.55, 1],
+    prefersReduced ? [0, 0, 0] : [card.scrollFrom.y, 0, -card.scrollFrom.y * 0.45]
+  );
+  const pX = useTransform(mouseX, (v) => (prefersReduced ? 0 : v * card.depth * 18));
+  const pY = useTransform(mouseY, (v) => (prefersReduced ? 0 : v * card.depth * 14));
+
+  return (
+    <motion.div
+      style={{ x: scrollX, y: scrollY, scale: card.scale }}
+      className={cn("absolute z-10 pointer-events-auto", card.className)}
+    >
+      <motion.div style={{ x: pX, y: pY }}>
+        <FloatingSectionCard
+          baseRotate={card.baseRotate}
+          floatY={card.floatY}
+          floatRotate={0.55}
+          floatDuration={card.floatDuration}
+          tiltIntensity={6}
+          hoverScale={1.06}
+          className="rounded-2xl"
+        >
+          {card.content}
+        </FloatingSectionCard>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 export function FinalCtaAndFooter() {
+  const ctaRef = useRef<HTMLDivElement>(null);
+  const prefersReduced = useReducedMotion();
+
+  const { scrollYProgress } = useScroll({
+    target: ctaRef,
+    offset: ["start end", "end start"],
+  });
+
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const mouseX = useSpring(rawX, { stiffness: 90, damping: 22, mass: 0.5 });
+  const mouseY = useSpring(rawY, { stiffness: 90, damping: 22, mass: 0.5 });
+
+  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+    if (prefersReduced || !ctaRef.current) return;
+    const rect = ctaRef.current.getBoundingClientRect();
+    rawX.set(((e.clientX - rect.left) / rect.width - 0.5) * 2);
+    rawY.set(((e.clientY - rect.top) / rect.height - 0.5) * 2);
+  }
+
+  function handleMouseLeave() {
+    rawX.set(0);
+    rawY.set(0);
+  }
+
   return (
     <>
       <section className="relative mx-auto max-w-7xl px-5 sm:px-8 py-24 md:py-32 border-t border-[var(--border)]">
-        <div className="relative overflow-hidden rounded-[32px] surface-card px-6 py-20 sm:px-12 sm:py-24 text-center">
+        <div
+          ref={ctaRef}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          className="relative overflow-hidden rounded-[32px] surface-card px-6 py-24 sm:px-12 sm:py-28 lg:py-32 text-center hero-perspective"
+        >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-1/2 top-0 -translate-x-1/2 h-[300px] w-[min(600px,100vw)] rounded-full blur-3xl opacity-60"
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[360px] w-[min(680px,100vw)] rounded-full blur-3xl opacity-65"
             style={{
               background:
                 "radial-gradient(ellipse at center, var(--accent-glow) 0%, transparent 70%)",
             }}
           />
-          <div className="relative z-10 mx-auto max-w-2xl">
-            <h2 className="font-display text-[clamp(2.1rem,4.5vw,3.6rem)] font-bold leading-[1.04] tracking-[-0.04em] text-[var(--fg)]">
+
+          {/* Floating miniature UI cards flanking the finale CTA */}
+          {CTA_CARDS.map((card) => (
+            <CtaFloatingOrb
+              key={card.id}
+              card={card}
+              scrollYProgress={scrollYProgress}
+              mouseX={mouseX}
+              mouseY={mouseY}
+            />
+          ))}
+
+          <div className="relative z-20 mx-auto max-w-xl">
+            <h2 className="font-display text-[clamp(2.1rem,4.5vw,3.55rem)] font-bold leading-[1.04] tracking-[-0.04em] text-[var(--fg)]">
               Your PDFs have more to teach. Start learning.
             </h2>
             <p className="mt-5 text-[16px] text-[var(--fg-secondary)] max-w-md mx-auto">

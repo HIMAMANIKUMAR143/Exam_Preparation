@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useRef } from "react";
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import { FileUp, Sparkles, TrendingUp, BookOpen, Check } from "lucide-react";
+import { FloatingSectionCard } from "./FloatingSectionCard";
 
 const STEPS = [
   {
@@ -12,8 +12,14 @@ const STEPS = [
     description:
       "Drop in textbooks, lecture slides, or research papers. StudyAI extracts every page while preserving exact numbering and builds semantic embeddings automatically.",
     icon: FileUp,
+    baseRotate: -1.6,
+    floatY: 6,
+    floatDuration: 7.4,
+    delay: 0.1,
+    scrollOffsetY: 36,
+    scrollOffsetX: -18,
     visual: (
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-4 space-y-2.5">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-4 space-y-2.5 shadow-sm">
         <div className="flex items-center justify-between text-[11px]">
           <span className="font-medium text-[var(--fg)]">Algorithms_Notes.pdf</span>
           <span className="font-mono text-[10px] text-[var(--success)]">Indexed</span>
@@ -41,8 +47,14 @@ const STEPS = [
     description:
       "Read side-by-side with a grounded AI tutor. Ask questions, highlight confusing passages, generate worked examples, and jump straight to cited source pages.",
     icon: Sparkles,
+    baseRotate: 0.8,
+    floatY: 8,
+    floatDuration: 8.2,
+    delay: 0.25,
+    scrollOffsetY: -22,
+    scrollOffsetX: 0,
     visual: (
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-4 space-y-2.5">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-4 space-y-2.5 shadow-sm">
         <div className="rounded-lg bg-[var(--fg)] px-3 py-1.5 text-[11px] text-[var(--bg)] w-fit ml-auto">
           Simplify dynamic programming
         </div>
@@ -62,8 +74,14 @@ const STEPS = [
     description:
       "Every page visit, active reading minute, question, highlight, and quiz score updates an explainable progress model. Close the tab and resume right where you left off.",
     icon: TrendingUp,
+    baseRotate: 1.8,
+    floatY: 6.5,
+    floatDuration: 7.9,
+    delay: 0.4,
+    scrollOffsetY: 42,
+    scrollOffsetX: 18,
     visual: (
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-4 space-y-2.5">
+      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-subtle)] p-4 space-y-2.5 shadow-sm">
         <div className="flex items-center justify-between text-[11px]">
           <span className="font-medium text-[var(--fg)]">Chapter 3 Progress</span>
           <span className="font-mono font-semibold text-[var(--accent)]">78%</span>
@@ -94,37 +112,69 @@ const STEPS = [
   },
 ];
 
+function StepFloatingCard({
+  step,
+  scrollYProgress,
+}: {
+  step: (typeof STEPS)[number];
+  scrollYProgress: ReturnType<typeof useScroll>["scrollYProgress"];
+}) {
+  const prefersReduced = useReducedMotion();
+  const Icon = step.icon;
+
+  // Smooth reversible scroll-linked convergence/drift
+  const y = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    prefersReduced ? [0, 0, 0] : [step.scrollOffsetY, 0, -step.scrollOffsetY * 0.55]
+  );
+  const x = useTransform(
+    scrollYProgress,
+    [0, 0.5, 1],
+    prefersReduced ? [0, 0, 0] : [step.scrollOffsetX, 0, -step.scrollOffsetX * 0.4]
+  );
+
+  return (
+    <motion.div style={{ y, x }} className="h-full">
+      <FloatingSectionCard
+        baseRotate={step.baseRotate}
+        floatY={step.floatY}
+        floatRotate={0.55}
+        floatDuration={step.floatDuration}
+        delay={step.delay}
+        tiltIntensity={7}
+        hoverScale={1.03}
+      >
+        <div className="flex h-full flex-col justify-between p-6 sm:p-7">
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <span className="font-mono text-xs font-medium text-[var(--fg-muted)]">
+                {step.number}
+              </span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--surface-muted)] text-[var(--fg)] group-hover/float:bg-[var(--accent-soft)] group-hover/float:text-[var(--accent)] transition-colors">
+                <Icon className="h-4 w-4" />
+              </span>
+            </div>
+            <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-[var(--fg)]">
+              {step.title}
+            </h3>
+            <p className="mt-2.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+              {step.description}
+            </p>
+          </div>
+          <div className="mt-7">{step.visual}</div>
+        </div>
+      </FloatingSectionCard>
+    </motion.div>
+  );
+}
+
 export function HowItWorks() {
   const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced || !sectionRef.current) return;
-
-    gsap.registerPlugin(ScrollTrigger);
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".hiw-reveal",
-        { y: 28, opacity: 0.15 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.72,
-          stagger: 0.12,
-          ease: "power3.out",
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 88%",
-            once: true,
-          },
-        }
-      );
-    }, sectionRef);
-
-    ScrollTrigger.refresh();
-    return () => ctx.revert();
-  }, []);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
 
   return (
     <section
@@ -132,7 +182,16 @@ export function HowItWorks() {
       ref={sectionRef}
       className="relative mx-auto max-w-7xl px-5 sm:px-8 py-24 md:py-32"
     >
-      <div className="max-w-2xl hiw-reveal">
+      {/* Subtle section ambient glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[360px] w-[min(780px,100vw)] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-45 blur-3xl"
+        style={{
+          background: "radial-gradient(ellipse at center, var(--accent-soft) 0%, transparent 72%)",
+        }}
+      />
+
+      <div className="max-w-2xl">
         <p className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
           How it works
         </p>
@@ -141,34 +200,14 @@ export function HowItWorks() {
         </h2>
       </div>
 
-      <div className="mt-14 grid gap-6 md:grid-cols-3">
-        {STEPS.map((step) => {
-          const Icon = step.icon;
-          return (
-            <div
-              key={step.number}
-              className="hiw-reveal group flex flex-col justify-between rounded-3xl surface-card p-6 sm:p-7 hover:shadow-[var(--card-shadow-hover)] transition-all duration-300"
-            >
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <span className="font-mono text-xs font-medium text-[var(--fg-muted)]">
-                    {step.number}
-                  </span>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--surface-muted)] text-[var(--fg)] group-hover:bg-[var(--accent-soft)] group-hover:text-[var(--accent)] transition-colors">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                </div>
-                <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-[var(--fg)]">
-                  {step.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
-                  {step.description}
-                </p>
-              </div>
-              <div className="mt-7">{step.visual}</div>
-            </div>
-          );
-        })}
+      <div className="mt-16 grid gap-7 md:grid-cols-3 hero-perspective">
+        {STEPS.map((step) => (
+          <StepFloatingCard
+            key={step.number}
+            step={step}
+            scrollYProgress={scrollYProgress}
+          />
+        ))}
       </div>
     </section>
   );
