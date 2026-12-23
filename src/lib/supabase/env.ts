@@ -1,11 +1,23 @@
+export function getSupabaseUrl(): string | undefined {
+  return process.env.NEXT_PUBLIC_SUPABASE_URL;
+}
+
+export function getSupabasePublishableKey(): string | undefined {
+  return (
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
+}
+
 export function isSupabaseConfigured(): boolean {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const url = getSupabaseUrl();
+  const key = getSupabasePublishableKey();
   return Boolean(
     url &&
-      anon &&
+      key &&
       !url.includes("your-project-ref") &&
-      !anon.includes("your-supabase-anon-key") &&
+      !key.includes("your-supabase-anon-key") &&
+      !key.includes("your-supabase-publishable-key") &&
       url.startsWith("http")
   );
 }

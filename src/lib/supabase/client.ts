@@ -1,5 +1,9 @@
 import { createBrowserClient } from "@supabase/ssr";
-import { isSupabaseConfigured } from "./env";
+import {
+  getSupabasePublishableKey,
+  getSupabaseUrl,
+  isSupabaseConfigured,
+} from "./env";
 
 let cachedClient: ReturnType<typeof createBrowserClient> | null = null;
 
@@ -9,8 +13,8 @@ export function createClient() {
   }
   if (!cachedClient) {
     cachedClient = createBrowserClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL!,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+      getSupabaseUrl()!,
+      getSupabasePublishableKey()!
     );
   }
   return cachedClient;

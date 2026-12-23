@@ -33,7 +33,7 @@ StudyAI is a modern SaaS platform combining interactive PDF reading, grounded AI
    ```
    Fill in:
    - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` *(or legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY`)*
    - `SUPABASE_SERVICE_ROLE_KEY`
    - `OPENAI_API_KEY`
    - `OPENAI_CHAT_MODEL` (default `gpt-4o-mini`)

@@ -160,7 +160,7 @@ export default function DashboardPage() {
             <div>
               <p className="font-semibold text-[var(--fg)]">Enable cloud PDF storage, Google sign-in &amp; AI tutoring</p>
               <p className="mt-1 text-xs text-[var(--fg-secondary)] leading-relaxed">
-                Add <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code>, <code className="font-mono">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>, <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code>, and <code className="font-mono">OPENAI_API_KEY</code> in Vercel Project Settings → Environment Variables, then execute <code className="font-mono">supabase/schema.sql</code> in Supabase.
+                Add <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code>, <code className="font-mono">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>, <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code>, and <code className="font-mono">OPENAI_API_KEY</code> in Vercel Project Settings → Environment Variables, then execute <code className="font-mono">supabase/schema.sql</code> in Supabase.
               </p>
             </div>
           </div>
